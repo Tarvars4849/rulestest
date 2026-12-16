@@ -203,6 +203,22 @@
       background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px;
       color: var(--warn-text); text-align: center; line-height: 1.6; font-size: 13px;
     }
+    .countdown { margin-top: 24px; text-align: center; }
+    .cd-title { color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+    .cd-grid { display: flex; justify-content: center; gap: 10px; }
+    .cd-unit {
+      display: flex; flex-direction: column; align-items: center; min-width: 72px; padding: 10px 8px;
+      border: 1px solid var(--border-soft); border-radius: var(--radius);
+      background: color-mix(in srgb, var(--card) 70%, transparent);
+      transition: background-color .3s ease, border-color .3s ease;
+    }
+    .cd-num { font-size: 28px; font-weight: 300; color: var(--h2); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .cd-label { font-size: 11px; color: var(--faint); }
+    @media (max-width: 600px) {
+      .cd-grid { gap: 6px; }
+      .cd-unit { min-width: 0; flex: 1; max-width: 80px; padding: 8px 4px; }
+      .cd-num { font-size: 22px; }
+    }
     .date { text-align: center; color: var(--faint); font-size: 13px; margin-top: 25px; }
 
     @media (max-width: 600px) {
@@ -397,7 +413,7 @@
       <p>Не менее одной недели нахождения в чате.</p>
 
       <h3>2.</h3>
-      <p>Знание правил сообщества.</p>
+      <p>Знание правил сообщества (обязательно).</p>
 
       <p>Если вы выполнили все перечисленные требования, можете написать владельцу (ВЛД) или совладельцу (СОВЛД) в личные сообщения. После рассмотрения вашей кандидатуры вас могут назначить администратором.</p>
 
@@ -407,8 +423,18 @@
       Если вы являетесь администратором и нарушили правила, вас снимут с должности, а затем так же, как и всем, выдадут наказание (админка к вам не вернётся). Однако вы можете подать апелляцию на возврат прав администратора, и, возможно, вам их вернут.
     </div>
 
+    <div class="countdown" id="countdown">
+      <div class="cd-title">🎄 До Нового <span id="cdYear">2027</span> года осталось</div>
+      <div class="cd-grid">
+        <div class="cd-unit"><span class="cd-num" id="cdD">0</span><span class="cd-label" id="cdDL">дней</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cdH">00</span><span class="cd-label" id="cdHL">часов</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cdM">00</span><span class="cd-label" id="cdML">минут</span></div>
+        <div class="cd-unit"><span class="cd-num" id="cdS">00</span><span class="cd-label" id="cdSL">секунд</span></div>
+      </div>
+    </div>
+
     <div class="date">
-      Последнее обновление: 30.11.2026
+      Последнее обновление: 16.12.2026
     </div>
 
   </div>
@@ -545,6 +571,34 @@
       new MutationObserver(readColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
       readColor(); resize(); render(); start();
+    })();
+
+    /* ---------- New Year countdown ---------- */
+    (function () {
+      function plural(n, a, b, c) {
+        var m = n % 100, d = n % 10;
+        if (m > 10 && m < 15) return c;
+        return d === 1 ? a : (d > 1 && d < 5) ? b : c;
+      }
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+      var el = {};
+      ['D', 'H', 'M', 'S', 'DL', 'HL', 'ML', 'SL'].forEach(function (k) { el[k] = document.getElementById('cd' + k); });
+      var yearEl = document.getElementById('cdYear');
+      function tick() {
+        var now = new Date();
+        var target = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+        var left = Math.max(0, Math.floor((target - now) / 1000));
+        var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600),
+            m = Math.floor(left % 3600 / 60), sec = left % 60;
+        yearEl.textContent = target.getFullYear();
+        el.D.textContent = d; el.H.textContent = pad(h); el.M.textContent = pad(m); el.S.textContent = pad(sec);
+        el.DL.textContent = plural(d, 'день', 'дня', 'дней');
+        el.HL.textContent = plural(h, 'час', 'часа', 'часов');
+        el.ML.textContent = plural(m, 'минута', 'минуты', 'минут');
+        el.SL.textContent = plural(sec, 'секунда', 'секунды', 'секунд');
+      }
+      tick();
+      setInterval(tick, 1000);
     })();
 
     /* ---------- Search ---------- */
