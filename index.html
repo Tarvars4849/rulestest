@@ -32,7 +32,7 @@
       --warn-bg: #30271c; --warn-border: #715a35; --warn-text: #e8c98d;
       --hl: rgba(104, 85, 217, .35); --shadow: 0 8px 24px rgba(0, 0, 0, .35);
       --radius: 12px;
-      --clock: #9fa3d8; --clock-op: .16; --clock-glow: rgba(104, 85, 217, .35);
+      --snow-rgb: 255, 255, 255; --clock: #9fa3d8; --clock-op: .16; --clock-glow: rgba(104, 85, 217, .35);
     }
     :root[data-theme="light"] {
       --bg: #f3f1f8; --text: #23233a; --muted: #686a82; --faint: #7d7f94; --body: #34364c;
@@ -42,7 +42,7 @@
       --adm-h2: #1566b3; --adm-h3: #2a78c0; --adm-active: #1677d2;
       --warn-bg: #fbf2e1; --warn-border: #dcc08a; --warn-text: #7a5a1c;
       --hl: rgba(255, 196, 0, .4); --shadow: 0 8px 24px rgba(60, 50, 110, .15);
-      --clock: #7a70b8; --clock-op: .2; --clock-glow: rgba(140, 125, 210, .25);
+      --snow-rgb: 120, 130, 200; --clock: #7a70b8; --clock-op: .2; --clock-glow: rgba(140, 125, 210, .25);
     }
 
     * { box-sizing: border-box; }
@@ -61,7 +61,7 @@
 
     .container { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
 
-    .topbar { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
     .theme-toggle {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 8px 14px; min-height: 40px;
@@ -71,7 +71,16 @@
     }
     .theme-toggle:hover { background: var(--card-hover); }
 
-    h1 { text-align: center; font-size: 32px; margin: 0 0 10px; line-height: 1.25; }
+    h1 { text-align: center; font-size: 32px; margin: 0 0 10px; padding-top: .45em; line-height: 1.25; }
+    .hat-letter { position: relative; display: inline-block; }
+    .santa-hat {
+      position: absolute; left: -.17em; top: -.43em; width: .95em; height: .72em;
+      transform: rotate(-9deg); overflow: visible; pointer-events: none;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35));
+    }
+    .snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .toggle-icon { transition: opacity .2s; }
+    .theme-toggle[aria-pressed="false"] .toggle-icon { opacity: .4; }
     .subtitle { text-align: center; color: var(--muted); margin: 0 0 22px; }
 
     /* Search */
@@ -224,15 +233,21 @@
   <!-- Ambient world clocks (background layer) -->
   <div class="bg-clocks" id="bgClocks" aria-hidden="true"></div>
 
+  <!-- Snowfall layer -->
+  <canvas class="snow-canvas" id="snowCanvas" aria-hidden="true"></canvas>
+
   <div class="container">
 
     <div class="topbar">
+      <button type="button" class="theme-toggle" id="snowToggle" aria-pressed="true" aria-label="Включить или выключить снег">
+        <span class="toggle-icon" aria-hidden="true">❄️</span><span id="snowLabel">Снег: вкл</span>
+      </button>
       <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
         <span id="themeIcon">☀️</span><span id="themeLabel">Светлая тема</span>
       </button>
     </div>
 
-    <h1>Правило Сада Шелкопрядов 🎻</h1>
+    <h1><span class="hat-letter">П<svg class="santa-hat" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M7 38 C9 18 24 7 41 9 C50 10 55 13 58 18 C60 26 59 32 57 38 Z" fill="#d42a3c"/><path d="M41 9 C50 10 55 13 58 18 C60 26 59 32 57 38 L48 38 C51 26 48 14 41 9 Z" fill="#a81d2e" opacity=".5"/><rect x="2" y="33" width="60" height="12" rx="6" fill="#fff" stroke="rgba(0,0,0,.2)" stroke-width="1"/><circle cx="58" cy="17" r="6.5" fill="#fff" stroke="rgba(0,0,0,.18)"/></svg></span>равила Сада Шелкопрядов 🎻</h1>
     <p class="subtitle">Выберите интересующий вас раздел</p>
 
     <div class="search-wrap">
@@ -252,13 +267,8 @@
       </button>
 
       <button type="button" class="tab-button"
-        onclick="showTab('rules2', this)">
-        🔞 Контент 18+/21+
-      </button>
-
-      <button type="button" class="tab-button"
-        onclick="showTab('rules3', this)">
-        🚫 Реклама и спам
+        onclick="showTab('forbidden', this)">
+        🚫 Запрещённый контент
       </button>
 
       <button type="button" class="tab-button"
@@ -307,23 +317,18 @@
 
     </div>
 
-    <!-- II. КОНТЕНТ 18+/21+ -->
-    <div id="rules2" class="content">
+    <!-- II. ЗАПРЕЩЁННЫЙ КОНТЕНТ (объединены "Контент 18+/21+" и "Реклама и спам") -->
+    <div id="forbidden" class="content">
 
-      <h2>II. Контент 18+/21+</h2>
+      <h2>II. Запрещённый контент</h2>
+
+      <h3>2.1 Контент 18+/21+</h3>
 
       <p>Запрещено публиковать видео, GIF, стикеры и изображения с сексуальными сценами, расчленением и убийствами.</p>
 
       <p>За первое нарушение предусмотрен мут на 10–20 минут. При повторной публикации подобного контента выдаётся мут на 24 часа.</p>
 
-    </div>
-
-    <!-- III. РЕКЛАМА И СПАМ -->
-    <div id="rules3" class="content">
-
-      <h2>III. Реклама и спам</h2>
-
-      <h3>3.1 Реклама и пиар</h3>
+      <h3>2.2 Реклама и пиар</h3>
 
       <p>Запрещено публиковать ссылки на сторонние Telegram-каналы, чаты, ботов, реферальные ссылки и сомнительные сайты без предварительного согласования с ВЛД или СОВЛД.</p>
 
@@ -331,7 +336,7 @@
 
       <p>За пиар и рекламу выдаётся предупреждение (варн).</p>
 
-      <h3>3.2 Спам и флуд</h3>
+      <h3>2.3 Спам и флуд</h3>
 
       <p>Четыре и более одинаковых или практически одинаковых сообщений или материалов подряд считаются спамом.</p>
 
@@ -339,10 +344,10 @@
 
     </div>
 
-    <!-- IV. ОБХОД НАКАЗАНИЙ -->
+    <!-- III. ОБХОД НАКАЗАНИЙ -->
     <div id="bypass" class="content">
 
-      <h2>IV. Обход наказаний</h2>
+      <h2>III. Обход наказаний</h2>
 
       <p>Запрещено использовать вторые аккаунты (твинки) для обхода действующего мута или бана, а также чтобы продолжить конфликт или нарушения с другого профиля.</p>
 
@@ -350,10 +355,10 @@
 
     </div>
 
-    <!-- V. АПЕЛЛЯЦИЯ -->
+    <!-- IV. АПЕЛЛЯЦИЯ -->
     <div id="appeal" class="content">
 
-      <h2>📩 V. Апелляция</h2>
+      <h2>📩 IV. Апелляция</h2>
 
       <p>Не стоит спорить с администратором в общем чате и пытаться доказать свою правоту на публику — это может привести к дополнительному наказанию. Если вы не согласны с решением, воспользуйтесь подачей апелляции.</p>
 
@@ -383,7 +388,7 @@
 
     </div>
 
-    <!-- VI. КАК СТАТЬ АДМИНОМ -->
+    <!-- V. КАК СТАТЬ АДМИНОМ -->
     <div id="admin" class="content admin-content">
 
       <h2>👷‍♂️ Как стать админом?</h2>
@@ -403,7 +408,7 @@
     </div>
 
     <div class="date">
-      Последнее обновление: 16.12.2026
+      Последнее обновление: 30.11.2026
     </div>
 
   </div>
@@ -469,6 +474,77 @@
       }
       tick();
       setInterval(tick, 1000);
+    })();
+
+    /* ---------- Snowfall ---------- */
+    (function () {
+      var cv = document.getElementById('snowCanvas');
+      var ctx = cv.getContext('2d');
+      var btn = document.getElementById('snowToggle');
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var saved = null;
+      try { saved = localStorage.getItem('sg-snow'); } catch (e) {}
+      var enabled = saved === 'on' ? true : saved === 'off' ? false : !reduce.matches;
+      var flakes = [], w = 0, h = 0, raf = 0, last = 0, rgb = '255,255,255';
+
+      function readColor() {
+        var v = getComputedStyle(document.documentElement).getPropertyValue('--snow-rgb');
+        rgb = (v || '255,255,255').trim();
+      }
+      function make(init) {
+        var r = Math.random() * 2.2 + .8;
+        return { x: Math.random() * w, y: init ? Math.random() * h : -8, r: r,
+          vy: r * 13 + Math.random() * 12, ph: Math.random() * 6.28,
+          sf: Math.random() * .8 + .3, sa: Math.random() * 14 + 6,
+          dr: Math.random() * 6 - 3, o: Math.random() * .4 + .3 };
+      }
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        var n = Math.round(Math.min(110, Math.max(28, w / 12)));
+        while (flakes.length < n) flakes.push(make(true));
+        flakes.length = n;
+      }
+      function frame(t) {
+        var dt = last ? Math.min((t - last) / 1000, .05) : .016;
+        last = t;
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.y += f.vy * dt;
+          f.x += (Math.sin(t / 1000 * f.sf + f.ph) * f.sa + f.dr) * dt;
+          if (f.y > h + 8) { flakes[i] = f = make(false); }
+          if (f.x < -8) f.x = w + 8; else if (f.x > w + 8) f.x = -8;
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(' + rgb + ',' + f.o + ')';
+          ctx.arc(f.x, f.y, f.r, 0, 6.2832);
+          ctx.fill();
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      function start() { if (!raf && enabled && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+      function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); }
+      function render() {
+        btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+        document.getElementById('snowLabel').textContent = enabled ? 'Снег: вкл' : 'Снег: выкл';
+      }
+
+      btn.addEventListener('click', function () {
+        enabled = !enabled;
+        try { localStorage.setItem('sg-snow', enabled ? 'on' : 'off'); } catch (e) {}
+        render();
+        if (enabled) start(); else stop();
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else start();
+      });
+      var rt;
+      window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+      new MutationObserver(readColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      readColor(); resize(); render(); start();
     })();
 
     /* ---------- Search ---------- */
